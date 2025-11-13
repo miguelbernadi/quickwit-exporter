@@ -1,0 +1,120 @@
+version: 2
+
+run:
+  timeout: 5m
+  tests: true
+  modules-download-mode: readonly
+
+linters:
+  enable:
+    # Bugs & error handling
+    - errcheck       # Check for unchecked errors
+    - err113         # Enforce error wrapping
+    - errorlint      # Find code that will cause problems with error wrapping
+
+    # Code quality & complexity
+    - gocyclo        # Check cyclomatic complexity
+    - gocognit       # Check cognitive complexity
+    - nestif         # Check deeply nested if statements
+    - funlen         # Check function length
+
+    # Performance
+    - prealloc       # Find slice declarations that could be preallocated
+
+    # Style
+    - misspell       # Check for misspelled words
+    - whitespace     # Check for unnecessary whitespace
+    - unconvert      # Remove unnecessary type conversions
+
+    # Best practices
+    - staticcheck    # Advanced static analysis (includes gosimple)
+    - unused         # Check for unused code
+    - ineffassign    # Detect ineffectual assignments
+    - govet          # Vet examines Go source code
+    - revive         # Fast, configurable, extensible linter
+
+    # Security
+    - gosec          # Security problems
+
+    # Code structure
+    - godox          # Detect FIXME, TODO, and other comment tags
+
+formatters:
+  enable:
+    - gofumpt        # Stricter gofmt
+    - goimports      # Fix import order
+
+linters-settings:
+  errcheck:
+    check-type-assertions: true
+    check-blank: true
+
+  govet:
+    enable-all: true
+    disable:
+      - shadow  # Too noisy for this codebase
+
+  gocyclo:
+    min-complexity: 15
+
+  gocognit:
+    min-complexity: 20
+
+  funlen:
+    lines: 100
+    statements: 50
+
+  nestif:
+    min-complexity: 5
+
+  revive:
+    rules:
+      - name: exported
+        severity: warning
+        disabled: false
+      - name: package-comments
+        severity: warning
+        disabled: false
+      - name: var-naming
+        severity: warning
+        disabled: false
+
+  gosec:
+    excludes:
+      - G204  # Subprocess with variable - acceptable in this tool
+      - G301  # Directory permissions 0755 acceptable for output dirs
+      - G304  # File path from variable - acceptable for this export tool
+
+  godox:
+    keywords:
+      - FIXME
+      - BUG
+
+issues:
+  exclude-rules:
+    # Exclude some linters from running on tests files
+    - path: _test\.go
+      linters:
+        - funlen
+        - gocyclo
+        - gocognit
+
+    # Exclude gosec file path warnings - this is an export tool that needs to create files
+    - path: internal/exporter/day_worker\.go
+      linters:
+        - gosec
+      text: "G304"
+
+    # Exclude directory permission warnings - 0755 is standard for output directories
+    - path: internal/exporter/exporter\.go
+      linters:
+        - gosec
+      text: "G301"
+
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+output:
+  format: colored-line-number
+  print-issued-lines: true
+  print-linter-name: true
