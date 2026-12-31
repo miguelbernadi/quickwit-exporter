@@ -1,13 +1,13 @@
 module github.com/miguelbernadi/quickwit-exporter
 
-go 1.25
+go 1.25.0
 
 require (
 	github.com/spf13/afero v1.15.0
 	golang.org/x/time v0.14.0
 )
 
-require golang.org/x/text v0.28.0 // indirect
+require golang.org/x/text v0.39.0 // indirect
 
 require (
 	github.com/davecgh/go-spew v1.1.1 // indirect
